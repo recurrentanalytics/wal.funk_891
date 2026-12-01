@@ -3,13 +3,14 @@
    Rules: label/RULES.md (written before any clip was drawn). */
 (function () {
   const $ = (id) => document.getElementById(id);
-  const MODE = (() => { const m = new URLSearchParams(location.search).get('mode'); return ['owner', 'r8b', 'r9'].includes(m) ? m : 'game'; })();
-  const KEY = { owner: 'wl-labels-7f', r8b: 'wl-labels-8b', r9: 'wl-labels-9', game: 'wl-game-7f' }[MODE];
-  const DIR = { r8b: 'label8', r9: 'label9' }[MODE] || 'label', STEP = { r8b: '8b', r9: '9' }[MODE] || '7f', SESSION_MAX = 50, SLOW = MODE === 'r8b' || MODE === 'r9';
+  const MODE = (() => { const m = new URLSearchParams(location.search).get('mode'); return ['owner', 'r8b', 'r8ah', 'r9'].includes(m) ? m : 'game'; })();
+  const KEY = { owner: 'wl-labels-7f', r8b: 'wl-labels-8b', r8ah: 'wl-labels-8ah', r9: 'wl-labels-9', game: 'wl-game-7f' }[MODE];
+  const DIR = { r8b: 'label8', r8ah: 'label8ah', r9: 'label9' }[MODE] || 'label', STEP = { r8b: '8b', r8ah: '8a-h', r9: '9' }[MODE] || '7f', SESSION_MAX = MODE === 'r8ah' ? 30 : 50, SLOW = MODE === 'r8b' || MODE === 'r8ah' || MODE === 'r9';
+  const SKEY = MODE === 'r8ah' ? 'wl-8ah-session' : 'wl-8b-session';
   let pend = {};   // round 9: the two answers of the current clip until both are given
   let heardFull = false;
-  const sessCount = () => { try { return +sessionStorage.getItem('wl-8b-session') || 0; } catch (e) { return 0; } };
-  const setSess = (n) => { try { sessionStorage.setItem('wl-8b-session', String(n)); } catch (e) {} };
+  const sessCount = () => { try { return +sessionStorage.getItem(SKEY) || 0; } catch (e) { return 0; } };
+  const setSess = (n) => { try { sessionStorage.setItem(SKEY, String(n)); } catch (e) {} };
   function lockState() {
     if (!SLOW) return;
     const full = sessCount() >= SESSION_MAX, ok = heardFull && !full;
@@ -37,7 +38,7 @@
   const col = (v) => { if (!(v >= 0)) v = 0; const s = [[2, 11, 16], [10, 60, 80], [40, 150, 160], [94, 230, 215], [230, 255, 250]], f = Math.min(.999, Math.max(0, v)) * (s.length - 1), k = Math.floor(f), r = f - k; return s[k].map((c, j) => Math.round(c + (s[k + 1][j] - c) * r)); };
   function spectrogram(b) {
     const cv = $('lb-spec'), W = cv.width = Math.round(cv.clientWidth * (devicePixelRatio || 1)), H = cv.height = Math.round(cv.clientHeight * (devicePixelRatio || 1)), g = cv.getContext('2d');
-    const x = b.getChannelData(0), sr = b.sampleRate, N = 2048, hop = Math.max(64, Math.floor(x.length / W)), fmax = MODE === 'r9' ? 1200 : 4000, kmax = Math.floor(fmax / (sr / N));
+    const x = b.getChannelData(0), sr = b.sampleRate, N = 2048, hop = Math.max(64, Math.floor(x.length / W)), fmax = MODE === 'r9' ? 1200 : MODE === 'r8ah' ? 8000 : 4000, kmax = Math.floor(fmax / (sr / N));
     const cols = Math.floor((x.length - N) / hop), win = new Float32Array(N).map((_, n) => .5 - .5 * Math.cos(2 * Math.PI * n / (N - 1)));
     const S = []; let lo = Infinity, hi = -Infinity; const re = new Float32Array(N), im = new Float32Array(N);
     for (let c = 0; c < cols; c++) { for (let n = 0; n < N; n++) { re[n] = x[c * hop + n] * win[n]; im[n] = 0; } fft(re, im);
@@ -85,7 +86,7 @@
   function answer(v) {
     if (!ids.length) return;
     if (MODE === 'game') { if (L[ids[i]]) return; const ms = heardFrom ? Math.round(performance.now() - heardFrom) : 0; L[ids[i]] = { v, at: new Date().toISOString(), ms }; save(); draw(); send(ids[i], v, ms); reveal(); return; }
-    if (MODE === 'r8b') { if (!heardFull || sessCount() >= SESSION_MAX) return; setSess(sessCount() + 1); L[ids[i]] = { v, at: new Date().toISOString(), ms: heardFrom ? Math.round(performance.now() - heardFrom) : 0 }; save(); draw(); lockState(); if (sessCount() >= SESSION_MAX) { stop(); return; } const j = nextOpen(); if (j >= 0) setTimeout(() => show(j, true), 250); else { stop(); $('lb-msg').textContent = t('lab.all'); } return; }
+    if (MODE === 'r8b' || MODE === 'r8ah') { if (!heardFull || sessCount() >= SESSION_MAX) return; setSess(sessCount() + 1); L[ids[i]] = { v, at: new Date().toISOString(), ms: heardFrom ? Math.round(performance.now() - heardFrom) : 0 }; save(); draw(); lockState(); if (sessCount() >= SESSION_MAX) { stop(); return; } const j = nextOpen(); if (j >= 0) setTimeout(() => show(j, true), 250); else { stop(); $('lb-msg').textContent = t('lab.all'); } return; }
     L[ids[i]] = { v, at: new Date().toISOString() }; save(); draw();
     const j = nextOpen(); if (j >= 0) setTimeout(() => show(j, true), 250); else { stop(); $('lb-msg').textContent = t('lab.all'); }
   }
@@ -148,7 +149,7 @@
     } catch (e) {}
   }
   function exportJSON() {
-    const out = { rules: { r8b: 'docs/round8-plan.md (8b)', r9: 'docs/round9-lowfreq-plan.md' }[MODE] || 'label/RULES.md', step: STEP, exported_at: new Date().toISOString(), n_clips: ids.length, n_labelled: Object.keys(L).length, labels: L };
+    const out = { rules: { r8b: 'docs/round8-plan.md (8b)', r8ah: 'docs/round8a-listening-plan.md', r9: 'docs/round9-lowfreq-plan.md' }[MODE] || 'label/RULES.md', step: STEP, exported_at: new Date().toISOString(), n_clips: ids.length, n_labelled: Object.keys(L).length, labels: L };
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
     a.download = `wal.funk_891-labels-${STEP}-${new Date().toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove();
     $('lb-msg').textContent = t('lab.exported', { n: out.n_labelled });
@@ -160,10 +161,11 @@
   let refA = null; const ref = (url) => { stop(); if (refA && !refA.paused) { refA.pause(); return; } refA = new Audio(url); refA.play().catch(() => {}); };
 
   I18N.ready.then(async () => {
-    document.title = 'wal.funk_891 · ' + t(MODE === 'game' ? 'lab.g.short' : MODE === 'r8b' ? 'lab.r8.short' : MODE === 'r9' ? 'lab.r9.short' : 'lab.short');
+    document.title = 'wal.funk_891 · ' + t(MODE === 'game' ? 'lab.g.short' : MODE === 'r8b' ? 'lab.r8.short' : MODE === 'r8ah' ? 'lab.r8ah.short' : MODE === 'r9' ? 'lab.r9.short' : 'lab.short');
     if (MODE === 'r9') { document.querySelectorAll('[data-r8]').forEach((x) => { if (!x.matches('h1, .lede')) x.hidden = false; }); document.querySelectorAll('[data-r9]').forEach((x) => { x.hidden = false; }); document.querySelectorAll('.ans:not(.ans9), [data-not-r9]').forEach((x) => { x.hidden = true; });
       document.querySelector('.stage .ax').textContent = t('lab.r9.axis'); document.querySelectorAll('.ans9 button').forEach((b) => b.addEventListener('click', () => answer9(b.dataset.q, b.dataset.v))); }
     if (SLOW) { document.querySelectorAll('[data-owner-only]').forEach((x) => { x.hidden = true; }); if (MODE === 'r8b') document.querySelectorAll('[data-r8]').forEach((x) => { x.hidden = false; });
+      if (MODE === 'r8ah') { document.querySelectorAll('[data-r8]').forEach((x) => { if (!x.matches('h1, .lede, li')) x.hidden = false; }); document.querySelectorAll('[data-r8ah]').forEach((x) => { x.hidden = false; }); document.querySelectorAll('[data-not-r8ah]').forEach((x) => { x.hidden = true; }); document.querySelector('.stage .ax').textContent = '8 kHz'; }
       $('lb-newsess').addEventListener('click', () => { setSess(0); lockState(); const j = nextOpen(); if (j >= 0) show(j, true); }); }
     if (MODE === 'game') { document.querySelectorAll('[data-owner]').forEach((x) => { x.hidden = true; }); document.querySelectorAll('[data-game]').forEach((x) => { x.hidden = false; }); }
     $('lb-play').textContent = '▶ ' + t('lab.play'); $('lb-loop').textContent = '⟲ ' + t('lab.loop'); $('lb-prev').textContent = '← ' + t('lab.prev'); $('lb-next').textContent = t('lab.next') + ' →'; $('lb-open').textContent = t('lab.open');

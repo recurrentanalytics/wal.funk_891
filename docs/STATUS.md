@@ -518,3 +518,6 @@ Pi's hourly call index (MBARI's method, 2 kHz archive) vs MBARI's published dail
 - 60 clips from 8a-r blocks (14 firing quiet, 14 non-firing quiet, 6 missed and 16 detected events, 10 hidden
   repeats), 60 s each around the top-scoring window. Descriptive only, no pass mark, no verdict changes.
   See [[round8a-listening-plan]]. Registered before any audio was fetched.
+- 8a-h clips built: all 50 blocks had audio (0 dropped, 0 replaced), 60 clips with 10 hidden repeats, 28 MB.
+  Listening page: label.html?mode=r8ah (buttons unlock after one full playback, break after 30). The manifest stays
+  off the repo until the labels are in.
