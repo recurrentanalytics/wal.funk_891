@@ -512,3 +512,9 @@ Pi's hourly call index (MBARI's method, 2 kHz archive) vs MBARI's published dail
   an abrupt power loss or hard reset, not heat. The Pi came back on 2026-12-01 ~12:37 CET and restarted hard again at
   12:47 CET. The cause of both is not verified (the system journal of earlier boots is not kept). whale-push and
   whale-health start on their own after boot; the first push since 2026-11-26 reached GitHub on 2026-12-01 13:01 CET.
+
+## 2026-12-01 — Orca: blind listening round 8a-h registered (owner choice b)
+
+- 60 clips from 8a-r blocks (14 firing quiet, 14 non-firing quiet, 6 missed and 16 detected events, 10 hidden
+  repeats), 60 s each around the top-scoring window. Descriptive only, no pass mark, no verdict changes.
+  See [[round8a-listening-plan]]. Registered before any audio was fetched.
