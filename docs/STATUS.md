@@ -501,3 +501,14 @@ Pi's hourly call index (MBARI's method, 2 kHz archive) vs MBARI's published dail
 
 - Step-3 check passed (BA 0.942). Validation 2025: false alarm 0.033 (old model 0.117), but recall 0.667 < 0.70
   (old 0.767). Stopped as pre-registered; the 2026 test set was not opened. See [[round10-orca-plan]].
+
+## 2026-12-01 — Round 8a collector checked; Pi was off for five days
+
+- 8a: no bug. Since 2026-11-24 there are 5 human orca report clusters (first on 2026-11-27 01:39 UTC, Bush Point).
+  The collector scores an event only after its ±7-day quiet window has passed, so the first blocks fall due on
+  2026-12-04. "0 new blocks" so far is expected. Rules unchanged. The daily loop was restarted on the Mac
+  (2026-12-01 11:43 UTC; a nohup loop, it does not survive a reboot of the Mac).
+- Pi: the health log stops on 2026-11-26 16:33 CET (60 °C, no throttling, idle) and the file has a block of NUL bytes:
+  an abrupt power loss or hard reset, not heat. The Pi came back on 2026-12-01 ~12:37 CET and restarted hard again at
+  12:47 CET. The cause of both is not verified (the system journal of earlier boots is not kept). whale-push and
+  whale-health start on their own after boot; the first push since 2026-11-26 reached GitHub on 2026-12-01 13:01 CET.

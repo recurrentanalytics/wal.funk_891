@@ -1,6 +1,6 @@
 {
- "build": "20261124144131",
- "built_at": "2026-11-24 14:41 CET",
+ "build": "20261201130128",
+ "built_at": "2026-12-01 13:01 CET",
  "libs": [
   [
    "d3",
@@ -276,7 +276,7 @@
   ],
   [
    "data/status.json",
-   26433
+   15821
   ],
   [
    "data/step7a_mac.json",
@@ -311,7 +311,7 @@
    5818
   ]
  ],
- "data_bytes": 8805751,
+ "data_bytes": 8795139,
  "species_total": 93,
  "species_at_stations": 18,
  "species_with_clips": 14,
