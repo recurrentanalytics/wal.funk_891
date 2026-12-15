@@ -521,3 +521,13 @@ Pi's hourly call index (MBARI's method, 2 kHz archive) vs MBARI's published dail
 - 8a-h clips built: all 50 blocks had audio (0 dropped, 0 replaced), 60 clips with 10 hidden repeats, 28 MB.
   Listening page: label.html?mode=r8ah (buttons unlock after one full playback, break after 30). The manifest stays
   off the repo until the labels are in.
+
+## 2026-12-15 — Round 8a: loop was down 2026-12-03 to 2026-12-15 (Mac reboot), restarted, caught up
+
+- The daily 8a loop (`mac-run/round8a_daily.sh`, started with nohup) did not survive a Mac reboot around 2026-12-03;
+  last log run 2026-12-02. Restarted 2026-12-15. The collector is resumable, so the catch-up run scored every event
+  whose ±7-day quiet window had passed. No rule changed.
+- Blocks so far: 14 event blocks and 26 quiet blocks usable (1 event and 4 quiet skipped, "no audio").
+  Gate needs ≥ 30 events and ≥ 60 quiet blocks, so **no verdict yet**; status "collecting".
+- Interim count, not a result: 10 of 14 event blocks and 1 of 26 quiet blocks reached the primary rule (≥ 3 windows ≥ 0.9).
+- To avoid another gap, the loop should run as a launchd agent (Linear KRA-52); that needs the owner's OK.
